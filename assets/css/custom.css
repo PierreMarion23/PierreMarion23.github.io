@@ -431,3 +431,16 @@
 		font-style: italic;
 		margin-top: -0.6em;
 	}
+
+/* Blog posts: a text quoted in full (e.g. a speech), marked by a vertical line, in upright type. */
+
+	#main blockquote.speech {
+		border-left: solid 3px var(--rule);
+		font-style: normal;
+		margin: 0 0 1.5em 0;
+		padding: 0 0 0 1.25rem;
+	}
+
+	#main blockquote.speech > p:last-child {
+		margin-bottom: 0;
+	}
