@@ -444,3 +444,156 @@
 	#main blockquote.speech > p:last-child {
 		margin-bottom: 0;
 	}
+
+/* Blog posts: authors of a joint post, under the publication date. */
+
+	#main p.post-authors {
+		margin-top: -0.6em;
+	}
+
+/* Blog posts: table of contents of a long post, marked by a vertical line. */
+
+	#main ul.post-toc {
+		border-left: solid 3px var(--rule);
+		list-style: none;
+		margin: 0 0 2em 0;
+		padding: 0 0 0 1.25rem;
+	}
+
+	#main ul.post-toc li {
+		padding-left: 0;
+	}
+
+/* Lists numbered A, B, C: main.css forces decimal numbers. */
+
+	#main ol[type="A"] {
+		list-style: upper-alpha;
+	}
+
+/* Blog posts: code, inline and in blocks. */
+
+	#main code {
+		border-color: var(--rule);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+		font-size: 0.85em;
+		margin: 0;
+		overflow-wrap: anywhere;
+		padding: 0.1em 0.3em;
+	}
+
+	#main pre {
+		font-size: 1em;
+		margin: 0 0 1.5em 0;
+	}
+
+	#main pre code {
+		font-size: 0.8em;
+		line-height: 1.6;
+		overflow-wrap: normal;
+		padding: 0.9em 1.1em;
+	}
+
+/* Blog posts: tables with text in the cells; they scroll sideways on phones. */
+
+	.is-post #main table {
+		font-size: 0.88em;
+		line-height: 1.45;
+		min-width: 36rem;
+	}
+
+	.is-post #main td {
+		padding: 0.6em 0.75em;
+		vertical-align: top;
+	}
+
+/* Blog posts: list of references, with a hanging indent. */
+
+	#main ul.post-refs {
+		font-size: 0.9em;
+		line-height: 1.5;
+		list-style: none;
+		padding-left: 0;
+	}
+
+	#main ul.post-refs li {
+		margin-bottom: 0.6em;
+		overflow-wrap: anywhere;
+		padding-left: 1.5em;
+		text-indent: -1.5em;
+	}
+
+	#main ul.post-refs li:target {
+		background: #f4f6f9;
+	}
+
+/* Blog posts: small horizontal bar chart of survey counts. Each value is written once, in --n,
+   and drawn as a bar. Full width is 36, the number of forms, so that charts can be compared. */
+
+	#main .bar-chart {
+		margin: 0 0 1.75em 0;
+	}
+
+	#main .bar-chart ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	#main .bar-chart li {
+		align-items: stretch;
+		display: grid;
+		font-size: 0.95em;
+		gap: 0 0.75rem;
+		grid-template-columns: 20.75rem 1fr;
+		line-height: 1.35;
+		padding: 0;
+	}
+
+	.bar-label {
+		padding: 0.3em 0;
+		text-align: right;
+	}
+
+	.bar-value {
+		align-items: center;
+		border-left: solid 1px #c9c9c9;
+		display: flex;
+		font-variant-numeric: tabular-nums;
+		gap: 0.5rem;
+	}
+
+	.bar-value:before {
+		background: var(--link);
+		border-radius: 0 4px 4px 0;
+		content: "";
+		forced-color-adjust: none;
+		height: 0.9rem;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		width: calc(var(--n) / 36 * (100% - 2rem));
+	}
+
+	#main .bar-chart figcaption {
+		color: var(--muted);
+		font-size: 0.85em;
+		margin-top: 0.5em;
+		padding-left: 21.5rem;
+	}
+
+	/* Phones: the label goes above its bar. */
+	@media screen and (max-width: 736px) {
+		#main .bar-chart li {
+			display: block;
+			margin-bottom: 0.5em;
+		}
+
+		.bar-label {
+			display: block;
+			padding: 0 0 0.15em 0;
+			text-align: left;
+		}
+
+		#main .bar-chart figcaption {
+			padding-left: 0;
+		}
+	}

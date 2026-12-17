@@ -7,6 +7,7 @@
 (function() {
 
 	var POSTS = [
+		['2026/12/17', 'thoughts/2026-12-17.html', 'After the Proof Checks, What Counts as Progress?'],
 		['2026/11/30', 'thoughts/2026-11-30.html', 'Recommendations to the research leadership: why begin a thesis in 2027?'],
 		['2026/10/01', 'thoughts/2026-10-01.html', 'The Future of Research in the Age of AI'],
 		['2026/02/12', 'thoughts/2026-02-12.html', 'An Attempt at "First Proof"'],

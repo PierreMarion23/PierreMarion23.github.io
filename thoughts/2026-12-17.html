@@ -1,0 +1,492 @@
+<!DOCTYPE HTML>
+<!--
+	Phantom by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>Pierre Marion - After the Proof Checks, What Counts as Progress?</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<link rel="stylesheet" href="../assets/css/main.css" />
+		<link rel="stylesheet" href="../assets/css/custom.css" />
+		<link rel="shortcut icon" href="../images/favicon.ico" />
+		<noscript><link rel="stylesheet" href="../assets/css/noscript.css" /></noscript>
+	</head>
+	<body class="is-preload">
+		<!-- Wrapper -->
+			<div id="wrapper">
+
+				<!-- Main -->
+					<div id="main">
+						<div class="inner">
+							<h1>After the Proof Checks, What Counts as Progress?</h1>
+
+							<p>Published on 2026/12/17.</p>
+
+							<p class="post-authors">By Emma Cabalé, Alex Nguyen, Gabriel Alcaras, Guillaume Baudart, Léo Dreyfus-Schmidt, Marc Lelarge, Gabriel Peyré and Pierre Marion.</p>
+
+							<ul class="post-toc">
+								<li><a href="#introduction">Introduction</a></li>
+								<li><a href="#section-0">0. A Very Brief Introduction to Formal Proofs</a></li>
+								<li><a href="#section-1">I. What Does Proof Optimization Actually Optimize?</a></li>
+								<li><a href="#section-2">II. What the Social Sciences Can Teach Us About Proof Optimization</a></li>
+								<li><a href="#section-3">III. A Preliminary Exploratory Look at Mathematical Judgment</a></li>
+								<li><a href="#section-4">IV. Conclusion: What Should AI for Mathematics Optimize Next?</a></li>
+								<li><a href="#acknowledgments">Acknowledgments</a></li>
+								<li><a href="#references">References</a></li>
+							</ul>
+
+							<h2 id="introduction">Introduction</h2>
+
+							<p>AI systems can now generate formally verified proofs, from olympiad solutions to formalizations of the most challenging research mathematics. They could speed up parts of mathematical research in ways that seemed out of reach not so long ago. Yet many mathematicians are wary. Part of the debate is about who owns and controls these systems. Another part of the debate concerns how formal proofs can be useful to mathematicians who want to understand and build on them.</p>
+
+							<p>A checked Lean proof certifies that a formal statement follows from its assumptions. In mathematical practice, proof is also a social process. By writing, reading, and discussing a proof, mathematicians work out why a result holds, which hypotheses matter, and whether an idea or technique might work on a new problem. They also share that understanding with others. These roles have often gone together: the work of establishing a result and communicating the argument was also a way of coming to understand it. While proving and understanding have always been distinct but related activities in mathematical practice, AI-generated Lean proofs drive the two further apart than ever. We can now produce certificates at scale, but mathematicians may still have to do heavy lifting to reconstruct the argument before they can explain it or build on it. For instance, in <i>How to Formalize All of Mathematics</i>, Jeremy Avigad, Kevin Buzzard, Johan Commelin, Rémy Degenne, Kim Morrison, Oliver Nash and Adam Topaz describe a sphere-packing project whose team found it easier to rebuild an AI-generated formalization than to clean it up (<a href="#ref-avigad-2026">Avigad et al., 2026</a>).</p>
+
+							<p><b>This raises the crucial question: once a proof checks, what makes it useful to the people who might read or build on it?</b></p>
+
+							<p>In this blog post, we investigate the question from the dual point of view of computer science and social sciences. We start with a gentle introduction to formal proofs (Section 0). We then look at what methods for proof optimization have been proposed recently in the machine learning community, what they measure and what those measures tell us about the proofs they produce (Section I). Historians, philosophers, and sociologists of mathematics have long studied how mathematicians develop and share understanding through proofs (Section II). We drew on that work in our pilot study, where we asked readers to compare different Lean proofs of the same statement. The study gives us a starting point for asking how we might tell whether a system is getting better at producing proofs that people can use. Along the way, one tension keeps returning: a proof that serves a library well is not always the one that helps a mathematician understand. Our pilot was designed around it (Section III). We close with what this suggests for AI for mathematics (Section IV).</p>
+
+							<p>Because we draw on both computer science and the social sciences, we’ve tried to make this post accessible to readers from both communities. We hope that by the end, you’ll want to check out a reference from a field that isn’t yours. Let us know which!</p>
+
+							<h2 id="section-0">0. A Very Brief Introduction to Formal Proofs</h2>
+
+							<h3>What is a formal proof?</h3>
+
+							<p>Mathematics is broadly structured around statements that have been shown to be correct. To certify the correctness of their arguments, mathematicians produce proofs: pieces of mathematical reasoning that take us in incremental steps from known or assumed premises to a conclusion.</p>
+
+							<p>To better understand what a formal proof entails, suppose we want to prove that we can drive from Paris to Amsterdam without refueling. For this example, let’s make two assumptions:</p>
+
+							<ol>
+								<li>There is an open route from Paris to Amsterdam via Lille.</li>
+								<li>The car starts with a full tank and can travel at least 500 km on that tank.</li>
+							</ol>
+
+							<p>How do we get from these assumptions to our conclusion? We use a rule that applies to any route in our simplified model: if the route is no longer than the distance the car can travel on a full tank, then the car can complete the route without refueling. We can then check that the route via Lille is less than 500 km long. From the second hypothesis we also know that the car can travel at least 500 km. We can thus apply the rule to conclude that it is possible to drive from Paris to Amsterdam without refueling.</p>
+
+							<p>A formal proof is written in a language precise enough for a program to check each step. A step can draw on an axiom, a hypothesis, a previously proved result, or a conclusion from an earlier step. The checker verifies correctness by ensuring that each deduction rule is applied only when its conditions are met. Importantly, each instruction has a precise meaning within the model. “Drive fast on the autobahn” leaves the speed up to the driver. “Drive at 150 km/h” specifies it. In much the same way, a formal proof gives the checker enough information to determine whether each inference is valid.</p>
+
+							<p>The idea goes back at least to Automath (<a href="#ref-de-bruijn-1970">de Bruijn, 1970</a>), which N. G. de Bruijn began developing in the 1960s so that a computer could check mathematical arguments. Today, one system mathematicians use is Lean (<a href="#ref-de-moura-2021">de Moura &amp; Ullrich, 2021</a>), but it is worth mentioning that there are many other proof assistants (Isabelle/HOL (<a href="#ref-nipkow-2002">Nipkow et al., 2002</a>), Rocq (<a href="#ref-the-rocq-development-team-2025">The Rocq Development Team, 2025</a>), Agda (<a href="#ref-norell-2007">Norell, 2007</a>)…), some with interfaces quite close to the way mathematics is written informally (Mizar (<a href="#ref-bancerek-2015">Bancerek et al., 2015</a>), Isar (<a href="#ref-wenzel-1999">Wenzel, 1999</a>), Waterproof (<a href="#ref-wemmenhove-2024">Wemmenhove et al., 2024</a>), Lean Verbose (<a href="#ref-massot-2024">Massot, 2024</a>)…). Explained very simply, if our Lean code is accepted by the compiler without errors, then the statement that was being demonstrated is deemed correct.</p>
+
+							<p>Of course, if every time we gave someone directions we had to explain what it means to turn left, right down to checking the mirrors and putting on the indicator, we’d never get out of Paris. Lean authors can likewise refer to familiar results by name. Mathlib (<a href="#ref-the-mathlib-community-2020">The mathlib Community, 2020</a>), Lean’s community-maintained mathematics library, contains hundreds of thousands of definitions and theorems that authors can draw on in their own proofs. As of 24 November 2026, Mathlib lists 142,131 definitions and 296,355 theorems (<a href="#ref-the-mathlib-community-2026">The mathlib Community, 2026</a>).</p>
+
+							<p>Additionally, routine steps can be handed over to small programs called <i>tactics</i>, which fill in the missing details on the author's behalf. A one-line call to a tactic such as <code>ring</code> or <code>simp</code> can stand for many elementary steps that no one cares to write out, even less read. Tactics make formal proofs practical to write in interactive proof assistants such as Lean but, as we will see, also make them hard to read.</p>
+
+							<h3>Why attach a formal proof to an informal one?</h3>
+
+							<p>The idea is simple. <i>If the formal statement says what the informal statement says</i>, a checked formal proof certifies the result relative to the axioms and definitions it uses. That <i>if</i> matters. You can check every turn of an itinerary and still have directions to the wrong city if you haven’t checked that the itinerary you were given was in fact the one from Paris to Amsterdam. We return to this question in Section I, when we discuss this ongoing question of semantic alignment or “how to tell whether a formal statement captures the claim we meant to prove”.</p>
+
+							<h3>One Theorem, Three Proofs</h3>
+
+							<p>Let’s look at a familiar example from undergraduate mathematics. A continuous real-valued function on a nonempty closed interval \([a,b]\) attains its minimum.</p>
+
+							<p>If you’re unsure what a function is, think of it as a black box that takes a number as input and gives you a number as output. Plot each input horizontally and its corresponding output vertically, and you get the graph of the function. For a continuous function on \([a,b]\), you can picture that graph as a curve running from \(a\) to \(b\), with both endpoints included. The theorem says that somewhere on that curve there is a lowest point.</p>
+
+							<p>There are different ways to prove this theorem, and there are also different ways to write down the same argument. Here is the statement in Lean:</p>
+
+							<ul>
+								<li>In the Lean statement below, <code>hab</code> says that \(a \le b\), so the interval \([a,b]\) is nonempty. We chose to call it <code>hab</code>, as in “hypothesis on a and b”, but it could have been named completely differently!</li>
+								<li>The second hypothesis, <code>hf</code>, says that \(f\) is continuous on that interval. Same comment for <code>hf</code> as for <code>hab</code>: it’s a choice we made.</li>
+								<li>The last line says that \(f\) attains its minimum there.</li>
+							</ul>
+
+							<pre><code>theorem main_theorem (f : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b)
+    (hf : ContinuousOn f (Set.Icc a b)) :
+    ∃ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc a b, f x ≤ f y :=</code></pre>
+
+							<p><b>Proof A</b> invokes a theorem from Mathlib. A continuous function on a nonempty compact set attains its minimum, and our interval is such a set (see the <a href="https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Order/Compact.html">Mathlib documentation</a>).</p>
+
+							<pre><code>by
+  exact isCompact_Icc.exists_isMinOn (Set.nonempty_Icc.2 hab) hf</code></pre>
+
+							<p>Here’s how to read that one line of Lean:</p>
+
+							<ul>
+								<li><code>isCompact_Icc</code> tells Lean that the closed interval <code>[a, b]</code> is compact. In this example, that comes from the interval being closed and bounded. “Icc” stands for interval, closed on the left, closed on the right.</li>
+								<li><code>exists_isMinOn</code> is a property of compact sets, which states that continuous functions on nonempty sets of this kind attain their minimum. It eats two assumptions, which are presented next on the Lean line: the fact that the set is nonempty and that the function is continuous.</li>
+								<li><code>Set.nonempty_Icc.2 hab</code> uses <code>hab</code>, our assumption that \(a \le b\), to show that the interval contains at least one point. More specifically, <code>Set.nonempty_Icc.2 hab</code> says <b>the closed interval \([a,b]\) is nonempty if and only if</b> \(a \le b\). The <code>.2</code> picks the second direction of that “if and only if.” It takes \(a \le b\) as input and gives you that the interval is nonempty. So <code>Set.nonempty_Icc.2 hab</code> means “Use <code>hab</code>, our proof that \(a \le b\), to show that \([a,b]\) is nonempty.”</li>
+								<li><code>hf</code> is our other assumption. It says that \(f\) is continuous on the interval.</li>
+								<li><code>exact</code> tells Lean “This is giving us exactly what we were trying to prove.”</li>
+							</ul>
+
+							<p><b>Proof B</b> uses the same theorem but gives each property of the interval a name.</p>
+
+							<p>Each <code>have</code> line tells you what Lean needs to check. The name comes first, the claim comes after <code>:</code>, and its proof comes after <code>:=</code>. For example, the first line gives the name <code>compact_interval</code> to the claim that the interval is compact, and proves it using the Mathlib lemma <code>isCompact_Icc</code>. The last line uses both named facts together with <code>hf</code>.</p>
+
+							<pre><code>by
+  have compact_interval : IsCompact (Set.Icc a b) := isCompact_Icc
+  have nonempty_interval : (Set.Icc a b).Nonempty := Set.nonempty_Icc.2 hab
+  exact compact_interval.exists_isMinOn nonempty_interval hf</code></pre>
+
+							<p><b>Proof C</b> gives more of the argument.</p>
+
+							<p>It looks at the image of the interval, the set of values the function actually takes. This set is compact, as the image of a compact set under a continuous function, and nonempty, so it contains its infimum. Some input \(x\) therefore gives us that lowest value. In the code below, <code>f '' Set.Icc a b</code> means the image of \([a,b]\), and the lines beginning with <code>--</code> are comments for the reader.</p>
+
+							<ul>
+								<li><b><code>obtain</code></b> gives us a point <code>x</code> and names two facts about it. <code>hx</code> says that <code>x</code> lies in the interval, and <code>hfx</code> says that <code>f x</code> equals the infimum.</li>
+								<li><b><code>refine</code></b> offers <code>x</code> as the point where the minimum is attained and uses <code>hx</code> to show that it belongs to the interval. The <code>?_</code> marks what’s left to prove. For any other point <code>y</code> in the interval, we need to show that <code>f x ≤ f y</code>.</li>
+								<li><b><code>rw</code></b> stands for “rewrite.” Here, <code>rw [hfx]</code> replaces <code>f x</code> with the infimum. The last line then uses the fact that the infimum is a lower bound for all the values the function takes on the interval.</li>
+							</ul>
+
+							<pre><code>by
+  -- The image f([a, b]) is compact and nonempty.
+  have hK : IsCompact (f '' Set.Icc a b) :=
+    isCompact_Icc.image_of_continuousOn hf
+  have hne : (f '' Set.Icc a b).Nonempty :=
+    (Set.nonempty_Icc.2 hab).image f
+
+  -- The image contains its infimum, so some x realizes it.
+  obtain ⟨x, hx, hfx⟩ := hK.sInf_mem hne
+  refine ⟨x, hx, fun y hy =&gt; ?_⟩
+
+  -- Every value f y is at least the infimum.
+  rw [hfx]
+  exact csInf_le hK.bddBelow (Set.mem_image_of_mem f hy)</code></pre>
+
+							<p>Which proof is best?</p>
+
+							<ol type="A">
+								<li>A Mathlib maintainer might pick A. It is short, idiomatic, and leaves little code to maintain.</li>
+								<li>A mathematician who is learning Lean might prefer B because it names the intermediate steps explicitly.</li>
+								<li>A student meeting compactness for the first time in their real analysis class might learn more from C, where the comments explain why the lowest value is actually attained. Someone checking that the formalization follows a textbook proof would want the version whose steps line up with the book’s.</li>
+							</ol>
+
+							<p>A mathematician might find B easier to read but C easier to explain to someone else. Which proof they prefer depends on what they are trying to do.</p>
+
+							<h2 id="section-1">I. What Does Proof Optimization Actually Optimize?</h2>
+
+							<p>Now that we have a better understanding of what a formal proof is, and of the wide variety of ways that it can be written, we can discuss criteria for evaluating them.</p>
+
+							<h3>Three things we might evaluate</h3>
+
+							<p>When someone tells us that a formal proof is good, or that it has improved, there are at least three things they might mean.</p>
+
+							<ol>
+								<li>Formal correctness: Does the proof prove the formal statement? This is what the Lean kernel checks.</li>
+								<li>Semantic alignment: Does the formal statement say what the informal mathematics says? A perfectly checked proof of a misstated theorem proves the wrong thing.</li>
+								<li>Usefulness: Does the proof serve its purpose: being understood, explained, modified, reused, maintained?</li>
+							</ol>
+
+							<p>The Mathlib Initiative roadmap (<a href="#ref-mathlib-initiative-2026">Mathlib Initiative, 2026</a>) clearly states this gap: “The Lean kernel checks that proofs type-check; but it can not check a formalization's semantic alignment with the intended mathematics or its suitability for reuse.”</p>
+
+							<p>Alignment is a core problem of formal mathematics in the LLM era, since a formal proof can be correct, of the right statement, and still not be a formalization of your argument. In other words, models are often right about the wrong question: “63 solutions were technically correct, but only 13 solutions correctly addressed the intended problem statement” (<a href="#ref-feng-2026">Feng et al., 2026</a>, a Google DeepMind study of Gemini on 700 open Erdős problems). Misalignment between the informal and formal proofs was also detected in the recent formalization by OpenAI of the Navier–Stokes Millennium problem (<a href="#ref-bastounis-2026">Bastounis et al., 2026</a>). More generally, semantic alignment has long been a focus of the formalization community (<a href="#ref-szegedy-2020">Szegedy, 2020</a>; <a href="#ref-wu-2022">Wu et al., 2022</a>; <a href="#ref-li-2024">Li et al., 2024</a>). Interestingly, <a href="#ref-gui-2026">Gui et al. (2026)</a> show that when informal proofs are slightly altered, formalizers “mostly fail to remain faithful under local perturbations”, drifting back to a familiar proof instead of the one they were given.</p>
+
+							<p>This question of “the proof checks, but is it good?” is not new. Computer scientists De Millo, Lipton and Perlis raised it in <a href="#ref-de-millo-1979">1979</a>, mathematicians from Thurston to Gowers have written about it, and social scientists have studied it for decades (Section II). What is new is the scale at which machines now produce proofs. In the context of the rapid progress in the ability of LLMs to generate formal proofs that are correct but not necessarily useful, those older texts have made a comeback, and new work has emerged from the ML community. The table below lists a sample of such works, where one can notice the variety of metrics that are optimized in order to improve alignment and usefulness.</p>
+
+							<div class="table-wrapper">
+								<table>
+									<thead><tr><th>Method</th><th>What it does</th><th>What it optimizes</th></tr></thead>
+									<tbody>
+										<tr><td>ImProver (<a href="#ref-ahuja-2025">Ahuja et al., 2025</a>)</td><td>LLM agent that rewrites Lean proofs, with Chain-of-States context, error correction and retrieval</td><td>Length (number of tactics); declarativity (share of explicitly typed <code>have</code> steps); a mix</td></tr>
+										<tr><td>ProofOptimizer (<a href="#ref-gu-2026">Gu et al., 2026</a>)</td><td>7B model trained by expert iteration and RL to simplify proofs, Lean-checked</td><td>Length (tokens)</td></tr>
+										<tr><td>FormalAlign (<a href="#ref-lu-2025">Lu et al., 2025</a>)</td><td>Scores whether an informal and a formal statement match</td><td>Semantic alignment</td></tr>
+										<tr><td>BEq+ / ProofNetVerif (<a href="#ref-poiroux-2025">Poiroux et al., 2025</a>)</td><td>Proposes BEq+, an automated metric that correlates strongly with human judgment, and ProofNetVerif, a dataset of 3,752 annotated examples for assessing evaluation metrics.</td><td>Semantic alignment of formal and informal statements, validated against human judgment.</td></tr>
+										<tr><td>FormalRx (<a href="#ref-wang-2026">Wang et al., 2026</a>)</td><td>Diagnoses, locates, and proposes repairs for semantic errors, develops 28-category taxonomy to prioritize repairs.</td><td>Alignment of formal and informal statements, localization of error, and actionable feedback using error categories.</td></tr>
+										<tr><td>Roundtrip Verification and Repair (<a href="#ref-amrollahi-2026">Amrollahi et al., 2026</a>)</td><td>Formalizes, back-translates, and re-formalizes a statement. SMT solver compares the two formal versions.</td><td>Round-trip agreement and targeted repair.</td></tr>
+										<tr><td>It Compiles. Now What? (<a href="#ref-ilin-2026">Ilin et al., 2026</a>)</td><td>Audits AI-generated LeanEval solutions against human-written formalization projects.</td><td>Proof style, dependency graph measures of reuse, documentation, and checking efficiency.</td></tr>
+										<tr><td>Lean Census (<a href="#ref-asher-2026">Asher &amp; Pellegrino, 2026</a>)</td><td>Compares four AI-generated and two human-written Lean libraries with Mathlib.</td><td>Proof length, inline claims, declaration reuse, and library design.</td></tr>
+										<tr><td>ProofJudge (<a href="#ref-caldwell-2026">Caldwell, 2026</a>)</td><td>Uses a tool-assisted LLM as a judge of initial and merged versions of Mathlib declarations.</td><td>Library use, correct use of automation, structural clarity, statement quality, and Mathlib conventions.</td></tr>
+										<tr><td>Proof-Refactor (<a href="#ref-fu-2026">Fu et al., 2026</a>)</td><td>Extracts and generalizes helper lemmas from verified proofs.</td><td>LLM-as-a-judge metric emphasizing structure, lemma signatures, tactics, reuse, and readability.</td></tr>
+										<tr><td>Pistis (<a href="#ref-mao-2026">Mao et al., 2026</a>)</td><td>Formalizes Euclid’s proofs while tracking the source’s steps and cited dependencies.</td><td>Faithfulness to the informal argument.</td></tr>
+										<tr><td>Simulated collaboration (<a href="#ref-gyevnar-2026">Gyevnár &amp; DeDeo, 2026</a>)</td><td>Compares location of AI agents’ Lean edits with human contributors’ edits.</td><td>Edit location metrics, e.g. proximity to <code>sorry</code> and position in the dependency graph.</td></tr>
+									</tbody>
+								</table>
+							</div>
+
+							<h3>From measurable criterion to claimed benefit</h3>
+
+							<p>These various works demonstrate that we can train a system to improve formal proofs according to a criterion we can measure. However, unlike for correctness, the choice of criteria for alignment and for usefulness is a priori not straightforward. Indeed, the motivations are inherently qualitative (readability, robustness, style, and pedagogy), so any quantitative metric can only act as a proxy. For example, ImProver motivates proof optimization this way:</p>
+
+							<blockquote>“Although any two correct formal proofs of a statement equally establish the validity of their conclusion, there are various criteria on which one of them may be preferred over another. (...) When an expert formalizer finishes a proof, they always go back and revise it.”</blockquote>
+
+							<p>To move to a quantitative metric, length is a natural starting point given the scale of some recent formalizations. For example, an independent build report counted about 430,000 lines across the 816 Lean files in the Navier–Stokes portion of OpenAI’s release (<a href="#ref-cotton-2026">Cotton, 2026</a>). In this spirit, ImProver counts tactic invocations to measure length and uses the proportion of tactics that state an explicit intermediate claim to measure declarativity. ProofOptimizer measures length by counting Lean tokens. Another intuition behind measuring length is that shorter proofs bring benefits. For instance, ProofOptimizer reports that its simplified proofs check faster in Lean and that training on them slightly improves a prover’s performance.</p>
+
+							<p>However, whether a shorter proof is easier to read depends on who is reading it and what they are trying to do. Return to the proofs we saw above. Removing a page of routine algebra and hiding the one step that explains why the theorem is true can both improve the same length score. A reader trying to understand the proof might welcome the first change and undo the second. We return to this in later sections, in particular in light of our pilot study (Section III).</p>
+
+							<p>A recent position paper makes a similar diagnosis for AI4Math benchmarks as a whole, and calls for evaluating every step of mathematical work, from the very beginning to proof summaries, not only the final proof (<a href="#ref-frieder-2026">Frieder et al., 2026</a>). We agree with those authors and go a step further: even the final proof has more than one facet. Length is a measure, but it says little about whether the proof actually helps mathematicians. If no single number can tell us whether a proof helps, we need a richer picture of what makes a proof useful, and to whom. Historians, philosophers and sociologists of mathematics have been building that picture for decades.</p>
+
+							<h2 id="section-2">II. What the Social Sciences Can Teach Us About Proof Optimization</h2>
+
+							<p>In 2000, Fields medallist Timothy Gowers was already imagining computers taking over much of proof-finding and asking what would make a proof “good” (<a href="#ref-gowers-2000a">Gowers, 2000a</a>). Since the gap between “this is correct” and “this is a good proof” is older than Lean, understanding its nuances can help us build better practices.</p>
+
+							<p>To see why, it helps to think of mathematical proofs as both static and dynamic.</p>
+
+							<ul>
+								<li>A proof is static in the sense that it anchors a result. Once the result is established, the rest of us can build on it without having to prove it all over again.</li>
+								<li>A proof is also dynamic. We discuss it, teach it, and sometimes, in trying to explain one step to someone else, discover that the argument works under weaker assumptions than we thought.</li>
+							</ul>
+
+							<h3>Objectivity, trust and understanding</h3>
+
+							<p>The past few months have revived a tension that historians of science know well. In <i>Objectivity</i> (<a href="#ref-daston-2007">2007</a>), Lorraine Daston and Peter Galison describe a series of "epistemic virtues" that have coexisted and shaped scientific practice since the eighteenth century. Of particular interest here is "structural objectivity", which developed in the late nineteenth and early twentieth centuries among mathematicians and logicians such as Frege, Poincaré and Russell. It sought to strip reasoning of everything private, intuitions and mental images, and keep only formal structures communicable to any thinking being. A proof checked by Lean may be the fullest realization of that ideal, as it seeks to attain validity without relying on human intuition. Judging the interest and the quality of a proof, by contrast, seems to belong to another virtue, "trained judgment": the expert’s capacity to recognize what no explicit rule can fully capture. It is worth noting that the ironies of “structural objectivity” seem to extend into the age of AI. Frege's <i>Begriffsschrift</i> (1879), a notation designed to make arithmetic perfectly communicable, proved opaque even to readers sympathetic to his cause. AI-generated Lean proofs face the same paradox: communicable in principle to any mind, machines included, they are often opaque to the mathematicians who must decide what they are worth.</p>
+
+							<p>Donald MacKenzie's <i>Mechanizing Proof</i> (<a href="#ref-mackenzie-2001">2001</a>) follows what might be read as a later chapter of structural objectivity: the rise of formal verification in computer science in the second half of the twentieth century, as researchers sought mathematical guarantees for safety-critical and security-critical computer systems. His account places the question of trust at the center. A mathematician's confidence in a proof had traditionally come from the approval of other mathematicians; advocates of formal verification sought to make the machine a source of trust in its own right. Yet even in this field, trust was never entirely transferred to the computer but remained distributed among people, theorem provers, and communities. This is made evident in the case of HOL, a theorem prover developed at Cambridge University in the 1980s, which included a feature that let users simply declare a statement proven. Among academics, this was deemed harmless, but when HOL entered the industry, its engineers removed the feature because, as one engineer put it, academics are "not pathologically suspicious of each other". AI-generated proofs raise the same question in mathematics, in a new guise, because they introduce a foreign kind of authorship in writing formal proofs, one that is far from being accepted and trusted as part of the mathematical community. What becomes of formal proofs, designed to strengthen trust by delegating verification to a machine, when the writing itself is done by a third actor that introduces distrust?</p>
+
+							<p>Trust, however, is only part of the problem. Whereas MacKenzie had studied proof in computer science, Bettina <a href="#ref-heintz-2003">Heintz (2003)</a> draws on her fieldwork among pure mathematicians and notes that one can understand a result without being able to prove it, and prove it without understanding it. A good proof is expected to explain why a result is true, not merely establish that it is. Formal verification, she suggests, belongs to the second case: proving without understanding. Scale makes this gap tangible, even for trained formalization specialists. The Coq formalization of the Feit–Thompson Odd Order Theorem (<a href="#ref-gonthier-2013">Gonthier et al., 2013</a>) took a team of fifteen researchers six years and ran to about 150,000 lines, including supporting libraries. More recently, a Lean formalization of the Riemann Hypothesis still ran to about 300,000 lines in its readable edition (<a href="#ref-grh-lean-2026">grh-lean, 2026</a>), down from a reported 17 million in the original release (<a href="#ref-alpoge-2026">Alpöge, 2026</a>). A checker can verify an argument on that scale. Mathematicians still have to work out which ideas drive the proof, explain them to one another and see where else they might apply. As formal proofs grow, and as machines take over their production, writing a proof and understanding it risks drifting further apart, and the resources devoted to the first far exceed those devoted to the second.</p>
+
+							<h3>Building a proof: a community building exercise</h3>
+
+							<p>In <i>Social Processes and Proofs of Theorems and Programs</i> (<a href="#ref-de-millo-1979">1979</a>), three computer scientists, Richard De Millo, Richard Lipton and Alan Perlis, took a provocative stand against formal program verification. Mathematicians, they argued, do not believe a theorem merely because a proof exists. They believe it because the proof has been read, discussed and simplified by others. A correct proof that no one can read will never earn the community's trust. Forty-seven years later, AI-generated formalizations running to tens of thousands of lines put this claim to a direct test, and so far the evidence points the same way.</p>
+
+							<p>Sociologists of mathematics have watched this kind of work for decades. Eric Livingston studies proving as something mathematicians <i>do</i>. He distinguishes the <i>proof account</i>, the written text, from the <i>lived work</i> of proving: the reader's activity of following each step, filling in what is left out, and seeing why it holds. The text does not stand on its own. It works as a set of instructions for redoing that work, and only for a reader who can carry them out. In <i>Practical Reasoning and the Witnessably Rigorous Proof</i> (<a href="#ref-livingston-2021">2021</a>), he argues that rigor is something a reader achieves and can witness, not only a property of the text.</p>
+
+							<p>Christian Greiffenhagen's study of mathematical peer review (<a href="#ref-greiffenhagen-2024">2024</a>), based on 95 interviews with journal editors and over 100 referee reports, shows the same thing at the level of a community. Referees disagree not only about whether a gap matters, but sometimes about whether an argument is a proof at all. A result is fully accepted only once it has stood the test of time and others have used it.</p>
+
+							<h3>Learning by proving</h3>
+
+							<p>In <i>Proofs and Refutations: The Logic of Mathematical Discovery</i> (<a href="#ref-lakatos-1976">1976</a>), Imre Lakatos stages a Socratic dialogue between a teacher and a class of students, each defending a legitimate point of view. He calls a proof a "thought-experiment", and shows how discussing a proof with peers can force us to redefine the very statement we set out to prove.</p>
+
+							<p>His example is Euler's conjecture that V − E + F = 2 for every polyhedron, where V, E and F count its vertices, edges and faces. To prove it, the class imagines removing one face and stretching the remaining surface flat. That move exposes a question the original statement left implicit: which polyhedra can actually be flattened this way? One student answers with a counterexample, a picture frame with a hole through the middle, for which V − E + F = 0. If polyhedra are hard to picture, take a simpler case. "All birds fly. Proof: they all have wings." Now show me a penguin. It has wings, yet it does not fly. Looking back at my reasoning, you can see where I went wrong: I assumed that having wings was enough to fly. We can now ask what actually lets a bird fly, and restate the claim. That is Lakatos's idea. The counterexample tells us the conjecture is wrong. Proof-reading the proof (no pun intended) tells us why, and points to a better statement.</p>
+
+							<p>For Lakatos, a useful proof is built in discussion with others. When a conjecture is broken into steps that can each be examined on their own, a counterexample shows where the argument breaks, which hypothesis it relied on, and what that changes for the result. This suggests a criterion for choosing between proofs: which one makes it easiest to see what would break if we changed a hypothesis or a definition?</p>
+
+							<p>Suppose we formalize Euler’s formula in Lean and the proof checks. What happened to the picture frame? Perhaps our definition of a polyhedron excludes it. Perhaps the theorem carries an extra hypothesis that the frame fails. To find out, a reader has to inspect the definitions and hypotheses. For Lakatos, deciding how to treat such an awkward example was part of doing mathematics.</p>
+
+							<h3>Anchoring results in reality</h3>
+
+							<p>In <a href="#ref-jaffe-1993">1993</a>, Arthur Jaffe and Frank Quinn sounded the alarm about speculative "theoretical mathematics": results announced with broad arguments but without full proofs. In their view, such claims were not yet useful, because what gives a result its value is a rigorous proof that anchors it. Mathematician William Thurston’s work was a case in point. He had announced his geometrization theorem for Haken manifolds in the late 1970s, but a complete written proof was slow to appear, and he acknowledged that this had held back others working in the area. A year later, Thurston replied in <i>On Proof and Progress in Mathematics</i> (<a href="#ref-thurston-1994">1994</a>) that what mathematicians really produce is understanding, and that proofs are only one way of conveying it. Kevin <a href="#ref-buzzard-2026">Buzzard (2026)</a> has recently built on Thurston's argument, pointing out that formal mathematics forces arguments "known to the experts" to be written down and made public.</p>
+
+							<p>Furthermore, the formalization of the Feit–Thompson theorem that we mentioned above illustrates another reason to use a proof assistant. Some proofs or parts of proofs are so difficult that even a trained mathematician might spend years trying to understand them fully. Yet the result may still be useful in their own work. How can they trust the proof enough to build on the result? A machine-checked formalization gives them the strongest possible guarantee that the argument establishes the stated theorem.</p>
+
+							<h3>A pulse check from the Lean community</h3>
+
+							<p>Social sciences, like proofs, are a dynamic field of knowledge. In 2026, a wave of AI-generated formalizations made those long-studied questions relevant through a new lens, and the Lean community argued about them in public on its forum, the Lean Zulip. When an AI-written formalization of De Giorgi–Nash–Moser theory appeared, Anatole Dedecker wrote that "this 'Mathlib quality' is not only a property of the code, but also of the process" (<a href="#ref-lean-zulip-2026a">Lean Zulip, 2026a</a>). Joseph Myers went further: "the value of an autoformalisation that doesn't contribute to understanding is negligible."</p>
+
+							<p>Others pointed to reuse. Of OpenAI's Astra release, Alex Meiburg said he had tried to read the files, "decided it was utterly unnavigable otherwise, and gave up" (<a href="#ref-lean-zulip-2026b">Lean Zulip, 2026b</a>). After Anthropic's formalization of Fermat's Last Theorem, Chris Birkbeck, a researcher there, observed: "At this scale, just trying to clean it up would be a bigger job than producing the proof" (<a href="#ref-lean-zulip-2026d">Lean Zulip, 2026d</a>). And when OpenAI released Lean statements weaker than the papers they accompanied, Jeremy Avigad summed up: "It seems that OpenAI views Lean as nothing more than a correctness signal for certifying a result" (<a href="#ref-lean-zulip-2026c">Lean Zulip, 2026c</a>).</p>
+
+							<p>Not everyone agrees. Scott Armstrong argued that messy code is acceptable when Lean serves as low-level code for checking AI output, and was candid about his own project: "No human hand actually touched the Lean files." That disagreement is our point. Different people want different things from the same proof, and they say so. This is not only a disagreement between some mathematicians and AI labs. Gowers described “two cultures” within mathematics itself:</p>
+
+							<ul>
+								<li>For problem-solvers, the point of understanding is to solve problems;</li>
+								<li>For theory-builders, the point of solving problems is to understand.</li>
+							</ul>
+
+							<p>That directly shows us that a proof can fully serve one culture and not the other (<a href="#ref-gowers-2000b">Gowers, 2000b</a>).</p>
+
+							<p>The broader community has started writing these values down. The <i>Leiden Declaration on Artificial Intelligence and Mathematics</i> (<a href="#ref-alper-2026">Alper et al., 2026</a>) insists that "Credit and responsibility continue to belong to humans within the mathematical community". For ML researchers, this is unusual and valuable: a user community stating, in public and in detail, what it needs from AI-generated proofs.</p>
+
+							<h2 id="section-3">III. A Preliminary Exploratory Look at Mathematical Judgment</h2>
+
+							<p>So far, we’ve asked what makes one Lean proof more useful than another. To see what that question looks like in practice, we draw on a small pilot in which readers compared proofs of the same theorem and explained which version they would choose for different purposes. On 17 November 2026, 21 participants took part in this pilot study. Each participant was assigned two exercises. For each exercise, they compared four proofs of the same Lean statement and read one of them closely.</p>
+
+							<p><b>The participants.</b> The 21 participants returned 36 forms, as some participants only completed one. We asked about background on each form, so participants who completed two are counted twice. Of the 36 forms, 15 came from PhD students (CS/Maths), 11 from postdocs, 8 from faculty or permanent researchers, and 2 from respondents who selected “other”.</p>
+
+							<p>On 16 forms, readers reported never having used Lean or another proof assistant. On 6, they had seen formal proofs but had never written one. On 10, they had completed tutorials or written a few proofs, and on 4, they reported using a proof assistant regularly. Before the exercises, a professor gave a short introduction to Lean to help everyone read the notation and follow a proof in the editor.</p>
+
+							<p><b>The material.</b> We used 14 undergraduate exercises, ranging from \(a^2+b^2=1 \Rightarrow a+b \le \sqrt{2}\) to the birthday paradox, Putnam problems and harmonic-number bounds. None could be proved by a single Mathlib lemma. Each exercise came with four proofs that Lean accepts, on a scale from “delegate to Mathlib” to “build it by hand”:</p>
+
+							<ul>
+								<li><b>Library, terse.</b> Relies as much as possible on general Mathlib theorems, in a few lines. For the birthday paradox, it counts injections with <code>Fintype.card_embedding_eq</code>, then calls <code>decide</code>.</li>
+								<li><b>Library, step by step.</b> The same Mathlib argument, with each step written out.</li>
+								<li><b>Factored.</b> The main theorem shows only the key steps of the informal argument. The technical facts are separate lemmas, each with a docstring.</li>
+								<li><b>By hand.</b> The most specialized proof, written in one block and close to a pen-and-paper argument. For the birthday paradox, it applies \(1-t \le e^{-t}\) factor by factor, then shows that \(e^{-253/365} &lt; 1/2\).</li>
+							</ul>
+
+							<p>The terse and step-by-step proofs always share the same mathematical idea. Further along the scale, the factored and by-hand proofs sometimes use a different idea and sometimes just re-prove a library fact by hand.</p>
+
+							<p>Each style was read closely between 5 and 12 times. We report counts per form throughout, since a participant could contribute more than one response. The patterns suggest questions for a larger study.</p>
+
+							<h3>Takeaways</h3>
+
+							<p><b>The terse proof was most often ranked last for understandability.</b> On 30 of 36 forms, readers ranked the step-by-step proof above the terse proof, which used the same mathematical idea. The terse proof was ranked least understandable on 25 forms. Across its 8 close readings, it received the lowest mean rating for ease of reading the Lean (3.5 out of 7, compared with 5.0 for the factored proof). On 7 of those 8 forms, readers described it as too compressed.</p>
+
+							<p><b>The other three styles had similar mean ranks.</b> For the step-by-step, factored and by-hand proofs, mean ranks for understandability ranged from 2.1 to 2.2 out of 4.</p>
+
+							<!-- <p><b>The preferred proof varied with the task.</b> The by-hand proof was the most frequent choice for teaching (14 of 36 forms) and learning (12). Factored and by hand tied for checking correctness (11 each). Step by step was the most frequent choice for modifying the proof (13). The terse proof, so often ranked last for understandability, was the top choice for inclusion in a library (12).</p> -->
+
+							<p><b>Readers often rated their understanding of mathematics higher than their ease of reading the Lean.</b> This happened on 24 of 36 forms. Several readers knew the argument well but could not say whether specific lines of Lean matched it.</p>
+
+							<p><b>An explanation of the central idea was the most requested addition to a verified proof.</b> It was selected on 31 of 36 forms. An accessible informal explanation and an account of how the result relates to the literature were each selected on 27 forms. In only one form did a reader say the verified proof alone would be enough.</p>
+
+							<h3>What participants said on their forms</h3>
+
+							<p>Participants wanted to see the mathematical structure in the Lean code. Explicit intermediate reasoning was the most frequently cited reason for preferring one proof over another.</p>
+
+							<p><i>What most influenced your preference?</i> Respondents could select several options per form.</p>
+
+							<figure class="bar-chart">
+								<ul>
+									<li><span class="bar-label">Explicit intermediate reasoning</span> <span class="bar-value" style="--n: 23">23</span></li>
+									<li><span class="bar-label">Mathematical clarity</span> <span class="bar-value" style="--n: 19">19</span></li>
+									<li><span class="bar-label">Ease of reading Lean syntax</span> <span class="bar-value" style="--n: 18">18</span></li>
+									<li><span class="bar-label">Concision</span> <span class="bar-value" style="--n: 17">17</span></li>
+									<li><span class="bar-label">Familiarity of the mathematical argument</span> <span class="bar-value" style="--n: 8">8</span></li>
+									<li><span class="bar-label">Elegance</span> <span class="bar-value" style="--n: 7">7</span></li>
+									<li><span class="bar-label">Potential for reuse</span> <span class="bar-value" style="--n: 5">5</span></li>
+								</ul>
+								<figcaption>Number of forms, out of 36.</figcaption>
+							</figure>
+
+							<p><i>On reading Lean</i></p>
+
+							<ul>
+								<li>One reader described starting by matching each part of the code to the mathematical idea it expressed. Comments and lemma names made that easier.</li>
+								<li>One newcomer said their “choices tend to reflect proofs that uses the minimum number of methods/functions from the library”.</li>
+								<li>Splitting a proof into lemmas could also go too far. One reader felt the factored proof “creates lots of theorems that look a bit too tautological”.</li>
+								<li>In the birthday paradox exercise, one reader noticed that a step depended on Lean computing with large numbers. Only the factored and by-hand proofs made that computation explicit.</li>
+							</ul>
+
+							<p><i>What would you need to evaluate a machine-verified proof of an unknown result?</i> Respondents could select several options per form.</p>
+
+							<figure class="bar-chart">
+								<ul>
+									<li><span class="bar-label">An explanation of the central mathematical idea</span> <span class="bar-value" style="--n: 31">31</span></li>
+									<li><span class="bar-label">An accessible informal explanation</span> <span class="bar-value" style="--n: 27">27</span></li>
+									<li><span class="bar-label">How the result relates to existing literature</span> <span class="bar-value" style="--n: 27">27</span></li>
+									<li><span class="bar-label">Which assumptions are essential</span> <span class="bar-value" style="--n: 20">20</span></li>
+									<li><span class="bar-label">Possible generalizations or applications</span> <span class="bar-value" style="--n: 8">8</span></li>
+									<li><span class="bar-label">Independent human assessment</span> <span class="bar-value" style="--n: 4">4</span></li>
+									<li><span class="bar-label">Nothing beyond the verified proof</span> <span class="bar-value" style="--n: 1">1</span></li>
+								</ul>
+								<figcaption>Number of forms, out of 36.</figcaption>
+							</figure>
+
+							<p><i>What would make an AI-generated proof useful?</i></p>
+
+							<p>The most common answers were explaining why a result is true (22) and revealing a reusable technique (20). These were followed by establishing a result respondents could not prove themselves (17) and suggesting generalizations or connections (17). Providing a proof they could formally verify or modify was selected on 7 forms.</p>
+
+							<p><i>Trust and understanding</i></p>
+
+							<p>Two themes recurred in the open answers. One was trust. Respondents mentioned “fact-checking AI’s proof proposals”, reviewing papers and catching their own errors. The other was understanding. One reader wanted a “clear mathematical structure I can follow”. For another, the fact that a proof compiles was “already a useful thing”, though only a first step.</p>
+
+							<h3>Observations from the room</h3>
+
+							<p>To complement the results from the survey, we also used qualitative methods to provide deeper insights. Two of us, trained in anthropological and sociological qualitative inquiry, took extensive notes throughout the day. We sat with four participants as they thought aloud during the individual reading exercise and, later, looked for errors together.</p>
+
+							<p>Interestingly, the distinction between proving and understanding showed up before the afternoon exercises, when the Lean instructor, a Mathlib maintainer, was giving the tutorial. One of his first examples was a short proof that a function is measurable, written out step by step. "It looks awful", he commented in passing, as no sane mathematician would write those steps on paper. Lean does not let you leave them out, he explained, but it lets you hand them over to programs called tactics: for some properties, "there's no need to think about anything to produce that proof, so you can write a program that does that for you." Later, after closing one exercise by applying hypotheses until no goal was left, he remarked: "We wrote a proof without understanding it."</p>
+
+							<p>One reader began by putting the Lean statement next to the one in ordinary language to check that they said the same thing. He was happy to skip lines of the proof he couldn’t follow, though he wished there had been a comment at the beginning explaining the idea. As he put it, “The proof is a certificate of truth. To understand what’s going on, I go to the proof in natural language” (our translation).</p>
+
+							<p>Another reader found it frustrating to skip anything. For him, having to pass over a step meant there was still something he hadn’t understood. He looked for familiar mathematical notation and tried to relate the Lean code to what he knew from Python and C++. He also drew a small diagram in his notebook. He consulted Lean’s InfoView, the panel that shows the proof state at the cursor, though he found its descriptions of functions more formal than he needed.</p>
+
+							<p>Their different reactions to skipping a step bring to mind two ideals of proof that Rodrigo <a href="#ref-ochigame-2024">Ochigame (2024)</a> discusses, drawing on the philosopher Ian Hacking. Under the Cartesian ideal, “after some reflection and study, one totally understands the proof, and can get it in one’s mind ‘all at once’”. Under the Leibnizian ideal, “every step is meticulously laid out, and can be checked, line by line, in a mechanical way” (<a href="#ref-hacking-2014">Hacking, 2014</a>, p. 21, quoted in <a href="#ref-ochigame-2024">Ochigame, 2024</a>). Ochigame argues that the descendants of these ideals share the work. Post-Leibnizian standards govern validity in principle. Post-Cartesian standards shape judgments of validity in practice and of what makes a proof valuable. In Ochigame’s words, “A proof is often said to be ‘better’ or more ‘elegant’ or more ‘interesting,’ or to contribute to a deeper ‘understanding,’ when it approximates the Cartesian ideal” (<a href="#ref-ochigame-2024">2024, p. 426</a>). Some mathematicians are already building such resources: Gowers’s group is assembling a database of “motivated proofs”, which make explicit why each step is taken (<a href="#ref-gowers-2025">Gowers, 2025</a>).</p>
+
+							<p>Lean gives concrete form to one aspect of the Leibnizian ideal. Its kernel can check each inference in the underlying proof term. Someone still has to check that the formal statement says what the mathematician means. Our first reader did exactly that, setting the Lean statement beside the informal one. Inside the proof, both readers searched for what we came to call <i>hinges</i>: a comment, a lemma name, a piece of familiar notation that helped them connect a line of code to the informal argument. The distinction between proving and understanding also surfaced on our forms, where an explanation of the central idea was the most frequent request. In Ochigame’s words, for many mathematicians understanding is “not just a requirement for believing it, but the very point of doing mathematics”.</p>
+
+							<p>Watching these two readers gave us a way to think about one of the survey results. On 24 of 36 forms, respondents rated their understanding of the mathematical argument higher than their ease of reading the Lean. One reader reconstructed the argument from the comments and rated their understanding 6 out of 7 and their ease of reading the Lean 2 out of 7. <a href="#ref-weber-2011">Weber and Mejía-Ramos (2011)</a> describe <i>modular reading</i> as one way mathematicians read published proofs. A reader can follow what a passage establishes and how it fits into the argument without checking every step. That leaves us with a question we’d like to ask in the next study. When you skipped a passage, could you say what it contributed to the proof?</p>
+
+							<p>During individual reading, participants told us which steps they felt comfortable skipping. Later, when they looked for a flaw together, we could hear which steps they thought deserved a closer look. Paper often came out early. Some sketched a function to make sense of the statement, then returned to the screen even though they had a printed copy of the proof. We saw little editing of the code. Participants went back to the comments and looked for the kinds of mistakes they knew to check for in a handwritten argument. Was the function defined over the whole domain? Could the term being cancelled be zero?</p>
+
+							<p>We’d like to know how well those instincts carry over to errors in AI-generated formalizations. The exercise also left us with a question for tool designers. Would a short introduction to inspecting a proof state help readers who are new to Lean find the step they care about? Or would they get further with an informal outline that lets them jump from a mathematical idea to the lines of Lean that establish it?</p>
+
+							<p>These observations suggest a few tentative conclusions. The first concerns understanding itself. Just as historians have described different virtues of objectivity, and MacKenzie different cultures of proving, readers drew on different ways of understanding a proof. Designing proofs, and the tools that present them, for understanding will therefore require knowing what understanding means in which situations, and through which hinges readers achieve it.</p>
+
+							<p>A second conclusion concerns the difference between reading and writing. Lean's properties and affordances, designed with the goal of writing formal proofs, do not always give readers what they need in practice to follow, understand or check a proof. Making formal proofs more useful may therefore require tools and conventions designed with readers in mind. A third observation concerns authorship. Readers evaluated an author as much as a text. They spoke of proofs as the work of someone with intentions: "I see what <i>they</i> want to do", while another could not see "how <i>they</i> found the result". When a group finally identified an error, one observed: "that's not really the kind of error you'd find in a human paper", because a human "would have realized" that something was wrong while writing the proof. Two things follow. First, AI-generated proofs seem harder to check and understand when readers cannot relate them to their own practice of reasoning and writing. Second, part of what shapes mathematical judgment may lie outside the proof itself, in the expectations attached to its presumed author.</p>
+
+							<h2 id="section-4">IV. Conclusion: What Should AI for Mathematics Optimize Next?</h2>
+
+							<p>A Lean proof that checks is a certificate. In mathematical practice, a proof is not only a mechanical certificate; it is also the means by which understanding is produced, shared and passed on to future generations of mathematicians. Until recently, getting a proof usually also meant getting all those other properties, but as AI-generated formalizations have become more and more capable, one can be left with a correct proof of a great result but no understanding of it.</p>
+
+							<p>In this post, we have seen that correctness is what the kernel guarantees. Alignment between the formal statement and the informal mathematics is a separate failure that the current ML literature is aiming to solve. Usefulness is barely measured, and we hope that our post can act as a good starting point for future discussions.</p>
+
+							<p>As we saw in our preliminary experimental study, usefulness is relative to a reader and a task. Although this study involved only 21 participants and therefore cannot be considered a benchmark, it still allowed us to see that this question of usefulness addressed in the social sciences could also be approached through empirical methods. The sharpest finding we got was that the terse proof was ranked least understandable on 25 of 36 forms, yet it was the top choice for inclusion in a library (12 of 36). The same object was the worst choice for one purpose and the best for another. This first result is interesting for us, as it could indicate that optimizing for length silently chooses a reader. It serves the maintainer, which is a legitimate goal, but not the student or mathematician reading the paper and trying to find the hinges or compare a formal proof to an informal one. What readers asked for was not a better certificate but a way into the argument: an explanation of the central idea (31 of 36 forms). In the room, readers looked for hinges (comments, lemma names, familiar notation) linking the code to an argument they could follow.</p>
+
+							<p>Overall, we hope to have shown that the usefulness of a proof partly lies outside the proof itself. With no bad pun intended, the usefulness of a proof is largely determined by its use, often starting, through exchanges with peers, before it has even been written. New tools have opened new venues for this social exchange: reviews, Zulip threads and a library’s conventions, just as much as a classroom or an office. None of this is new to the social sciences. <a href="#ref-livingston-2021">Livingston (2021)</a> described a proof text as instructions for redoing the work. De Millo, Lipton and Perlis (<a href="#ref-de-millo-1979">1979</a>) argued that belief in a theorem comes from a proof being read, discussed and reused. <a href="#ref-lakatos-1976">Lakatos (1976)</a> showed proofs improving through exactly that discussion. What is new is that a proof can now arrive without anyone having done that work. A formal proof, we argue, is part of a larger ecosystem that includes its reader, its documentation, its informal counterpart and the community that maintains it. Some of the most useful contributions may therefore sit between informal and formal proofs: explanations, and traceability links from each formal step to the sentence it implements. <a href="#ref-gowers-2025">Gowers’s (2025)</a> database of motivated proofs is one existing effort in that direction.</p>
+
+							<h3>Moving Forward</h3>
+
+							<p>For machine learning researchers:</p>
+
+							<ul>
+								<li><b>Engage with mathematicians:</b> Talk with the mathematical community to understand its needs, instead of treating mathematics purely as a benchmark to be solved. In particular, frontier labs should clarify why they publish formal proofs: are they meant only as certificates, or as something more?</li>
+								<li><b>Say who the proof is for, and what it is for:</b> Before generating a proof, state who it is for and what it is meant to do. Is it purely a mechanical certificate, or something others will build on?</li>
+								<li><b>Evaluate correctness and usefulness separately</b>: This builds on recent work on how AI4Math benchmarks need to improve (<a href="#ref-frieder-2026">Frieder et al., 2026</a>). Correctness is a first step, but other, more qualitative qualities must also be evaluated.</li>
+							</ul>
+
+							<p>For mathematicians:</p>
+
+							<ul>
+								<li><b>Engage with the new tools:</b> AI-generated Lean proofs are close to fulfilling the long-standing promise of automated theorem proving. Mathematicians should take up these tools, and rethink the social conventions around proofs in an environment where correctness certificates are no longer a scarce resource.</li>
+							</ul>
+
+							<p>For everyone, and particularly social scientists:</p>
+
+							<ul>
+								<li><b>Bring your insights:</b> Do not hesitate to share what your disciplines have to say: there is a clear need for interdisciplinary work to rethink how we do science. Let’s encourage dialogue between disciplines, find new results and new ideas.</li>
+							</ul>
+
+							<h2 id="acknowledgments">Acknowledgments</h2>
+
+							<p>We thank Rémy Degenne for leading an introductory session on Lean for mathematicians. We are grateful to all workshop participants for their time and for sharing their observations on the proofs they read.</p>
+
+							<h2 id="references">References</h2>
+
+							<ul class="post-refs">
+								<li id="ref-ahuja-2025">Ahuja, R., Avigad, J., Tetali, P., &amp; Welleck, S. (2025). ImProver: Agent-Based Automated Proof Optimization. <i>International Conference on Learning Representations (ICLR)</i>. <a href="https://arxiv.org/abs/2410.04753">https://arxiv.org/abs/2410.04753</a></li>
+								<li id="ref-alper-2026">Alper, J., Barany, M., Chavarri Villarello, A., Dahmen, S., Dean, W., Ganapathy, K., Harris, M., Holmes, D., Jamnik, M., Kelk, S., Kra, B., Martin, U., Naskręcki, B., Ochigame, R., Portegies, J., &amp; Schmitt, J. (2026, June). <i>Leiden Declaration on Artificial Intelligence and Mathematics</i>. <a href="https://doi.org/10.5281/zenodo.20302944">https://doi.org/10.5281/zenodo.20302944</a></li>
+								<li id="ref-alpoge-2026">Alpöge, L. (2026, November). <i>Remark on a formal proof of the Riemann Hypothesis</i>. <a href="https://alpo.ge/remark.pdf">https://alpo.ge/remark.pdf</a></li>
+								<li id="ref-amrollahi-2026">Amrollahi, D., Lopez, J., &amp; Barrett, C. (2026). Faithful autoformalization via roundtrip verification and repair. arXiv preprint arXiv:2604.25031. <a href="https://doi.org/10.48550/arXiv.2604.25031">https://doi.org/10.48550/arXiv.2604.25031</a></li>
+								<li id="ref-asher-2026">Asher, J., &amp; Pellegrino, P. (2026). Lean Census: A distributional analysis of AI-generated Lean code. arXiv preprint arXiv:2611.28430. <a href="https://doi.org/10.48550/arXiv.2611.28430">https://doi.org/10.48550/arXiv.2611.28430</a></li>
+								<li id="ref-avigad-2026">Avigad, J., Buzzard, K., Commelin, J., Degenne, R., Morrison, K., Nash, O., &amp; Topaz, A. (2026, October). <i>How to Formalize All of Mathematics</i>. <a href="https://xenaproject.wordpress.com/2026/10/16/how-to-formalize-all-of-mathematics/">https://xenaproject.wordpress.com/2026/10/16/how-to-formalize-all-of-mathematics/</a></li>
+								<li id="ref-bancerek-2015">Bancerek, G., Byliński, C., Grabowski, A., Korniłowicz, A., Matuszewski, R., Naumowicz, A., Pąk, K., &amp; Urban, J. (2015). Mizar: State-of-the-art and beyond. In M. Kerber, J. Carette, C. Kaliszyk, F. Rabe, &amp; V. Sorge (Eds.), Intelligent Computer Mathematics (CICM 2015) (Lecture Notes in Computer Science, Vol. 9150, pp. 261–279). Springer. <a href="https://doi.org/10.1007/978-3-319-20615-8_17">https://doi.org/10.1007/978-3-319-20615-8_17</a></li>
+								<li id="ref-bastounis-2026">Bastounis, A., Circelli, F., &amp; Hansen, A. C. (2026). <i>Navier-Stokes lost in translation: Why Lean verification of AI autoformalisation does not guarantee correct natural language proofs</i>. <a href="https://arxiv.org/abs/2610.08144">https://arxiv.org/abs/2610.08144</a></li>
+								<li id="ref-buzzard-2026">Buzzard, K. (2026, October). <i>To grieve, or not to grieve?</i> <a href="https://xenaproject.wordpress.com/2026/10/01/to-grieve-or-not-to-grieve/">https://xenaproject.wordpress.com/2026/10/01/to-grieve-or-not-to-grieve/</a></li>
+								<li id="ref-caldwell-2026">Caldwell, S. (2026). ProofJudge: Tool-grounded LLM evaluation of formal proof quality in Mathlib. arXiv preprint arXiv:2608.20432. <a href="https://doi.org/10.48550/arXiv.2608.20432">https://doi.org/10.48550/arXiv.2608.20432</a></li>
+								<li id="ref-cotton-2026">Cotton, P. (2026). <i>The formal statement</i>. <a href="https://navier.microprediction.org/formal.html">https://navier.microprediction.org/formal.html</a></li>
+								<li id="ref-daston-2007">Daston, L., &amp; Galison, P. (2007). <i>Objectivity</i>. Zone Books.</li>
+								<li id="ref-de-bruijn-1970">de Bruijn, N. G. (1970). The mathematical language AUTOMATH, its usage, and some of its extensions. <i>Symposium on Automatic Demonstration (Versailles, 1968), Lecture Notes in Mathematics</i>, <i>125</i>, 29–61. <a href="https://doi.org/10.1007/BFb0060623">https://doi.org/10.1007/BFb0060623</a></li>
+								<li id="ref-de-millo-1979">De Millo, R. A., Lipton, R. J., &amp; Perlis, A. J. (1979). Social Processes and Proofs of Theorems and Programs. <i>Communications of the ACM</i>, <i>22</i>(5), 271–280. <a href="https://doi.org/10.1145/359104.359106">https://doi.org/10.1145/359104.359106</a></li>
+								<li id="ref-de-moura-2021">de Moura, L., &amp; Ullrich, S. (2021). The Lean 4 Theorem Prover and Programming Language. <i>Automated Deduction – CADE 28, Lecture Notes in Computer Science</i>, <i>12699</i>, 625–635. <a href="https://doi.org/10.1007/978-3-030-79876-5_37">https://doi.org/10.1007/978-3-030-79876-5_37</a></li>
+								<li id="ref-feng-2026">Feng, T., Trinh, T., Bingham, G., Kang, J., Zhang, S., Kim, S., Barreto, K., Schildkraut, C., Jung, J., Seo, J., Pagano, C., Chervonyi, Y., Hwang, D., Hou, K., Gukov, S., Tsai, C.-C., Choi, H., Jin, Y., Li, W.-Y., … Luong, T. (2026). <i>Semi-Autonomous Mathematics Discovery with Gemini: A Case Study on the Erdős Problems</i>. <a href="https://arxiv.org/abs/2601.22401">https://arxiv.org/abs/2601.22401</a></li>
+								<li id="ref-frieder-2026">Frieder, S., Bayer, J., Looi, S., Loader, J., Berner, J., Collins, K. M., Juhász, A., Ruehle, F., Welleck, S., Poesia, G., Mistreanu, I.-C., Griffiths, R.-R., Weller, A., Goyal, A., Lukasiewicz, T., Freer, C., Buzzard, K., &amp; Gowers, W. T. (2026). We Need to Improve Benchmarks in AI4Math [Position paper]. <a href="https://openreview.net/forum?id=5Llaz7kMgQ">https://openreview.net/forum?id=5Llaz7kMgQ</a></li>
+								<li id="ref-fu-2026">Fu, Y., Liu, P., Wang, Z., &amp; Yuan, K. (2026). Proof-Refactor: Refactoring generated formal proofs into modular artifacts. arXiv preprint arXiv:2606.03743. <a href="https://doi.org/10.48550/arXiv.2606.03743">https://doi.org/10.48550/arXiv.2606.03743</a></li>
+								<li id="ref-gonthier-2013">Gonthier, G., Asperti, A., Avigad, J., Bertot, Y., Cohen, C., Garillot, F., Le Roux, S., Mahboubi, A., O’Connor, R., Ould Biha, S., Pasca, I., Rideau, L., Solovyev, A., Tassi, E., &amp; Théry, L. (2013). A Machine-Checked Proof of the Odd Order Theorem. <i>Interactive Theorem Proving (ITP 2013), Lecture Notes in Computer Science</i>, <i>7998</i>, 163–179. <a href="https://doi.org/10.1007/978-3-642-39634-2_14">https://doi.org/10.1007/978-3-642-39634-2_14</a></li>
+								<li id="ref-gowers-2000a">Gowers, W. T. (2000a). Rough structure and classification. Geometric and Functional Analysis, Special Volume: GAFA 2000, Visions in Mathematics. Reprinted in Visions in Mathematics (Birkhäuser, 2010). <a href="https://doi.org/10.1007/978-3-0346-0422-2_4">https://doi.org/10.1007/978-3-0346-0422-2_4</a></li>
+								<li id="ref-gowers-2000b">Gowers, W. T. (2000b). The two cultures of mathematics. In V. Arnold, M. Atiyah, P. Lax, &amp; B. Mazur (Eds.), Mathematics: Frontiers and Perspectives (pp. 65–78). American Mathematical Society.</li>
+								<li id="ref-gowers-2025">Gowers, T. (2025, September). Creating a database of motivated proofs. Gowers’s Weblog. <a href="https://gowers.wordpress.com/2025/09/22/creating-a-database-of-motivated-proofs/">https://gowers.wordpress.com/2025/09/22/creating-a-database-of-motivated-proofs/</a></li>
+								<li id="ref-greiffenhagen-2024">Greiffenhagen, C. (2024). Checking correctness in mathematical peer review. <i>Social Studies of Science</i>, <i>54</i>(2), 184–209. <a href="https://doi.org/10.1177/03063127231200274">https://doi.org/10.1177/03063127231200274</a></li>
+								<li id="ref-grh-lean-2026"><i>grh-lean: A readable edition of the Lean proof of the Riemann Hypothesis</i>. (2026). <a href="https://github.com/lsernau/grh-lean">https://github.com/lsernau/grh-lean</a></li>
+								<li id="ref-gu-2026">Gu, A., Piotrowski, B., Gloeckle, F., Yang, K., &amp; Markosyan, A. H. (2026). ProofOptimizer: Training Language Models to Simplify Proofs without Human Demonstrations. <i>International Conference on Learning Representations (ICLR)</i>. <a href="https://arxiv.org/abs/2510.15700">https://arxiv.org/abs/2510.15700</a></li>
+								<li id="ref-gui-2026">Gui, Z., Yang, S., &amp; Shi, Z. (2026). <i>Evaluating the Robustness of Proof Autoformalization in Lean 4</i>. <a href="https://arxiv.org/abs/2606.14867">https://arxiv.org/abs/2606.14867</a></li>
+								<li id="ref-gyevnar-2026">Gyevnár, B., &amp; DeDeo, S. (2026). Autonomous AI agents systematically diverge from human preferences in proof formalization. arXiv preprint arXiv:2611.06995. <a href="https://doi.org/10.48550/arXiv.2611.06995">https://doi.org/10.48550/arXiv.2611.06995</a></li>
+								<li id="ref-hacking-2014">Hacking, I. (2014). <i>Why Is There Philosophy of Mathematics at All?</i> Cambridge University Press.</li>
+								<li id="ref-heintz-2003">Heintz, B. (2003). When is a Proof a Proof? <i>Social Studies of Science</i>, <i>33</i>(6), 929–943. <a href="https://doi.org/10.1177/0306312703336005">https://doi.org/10.1177/0306312703336005</a></li>
+								<li id="ref-ilin-2026">Ilin, V., Wang, E., Cabral, R., Chen, R., Mahns, S., &amp; Gessler, T. (2026). It compiles. Now what? Assessing research-level autoformalization beyond correctness [Poster]. NeurIPS 2026 Workshop on AI for Verifiable Coding (VeriCodeGen). <a href="https://openreview.net/forum?id=5xTutqw6LQ">https://openreview.net/forum?id=5xTutqw6LQ</a></li>
+								<li id="ref-jaffe-1993">Jaffe, A., &amp; Quinn, F. (1993). “Theoretical mathematics”: Toward a cultural synthesis of mathematics and theoretical physics. <i>Bulletin of the American Mathematical Society</i>, <i>29</i>(1), 1–13. <a href="https://doi.org/10.1090/S0273-0979-1993-00413-0">https://doi.org/10.1090/S0273-0979-1993-00413-0</a></li>
+								<li id="ref-lakatos-1976">Lakatos, I. (1976). <i>Proofs and Refutations: The Logic of Mathematical Discovery</i> (J. Worrall &amp; E. Zahar, Eds.). Cambridge University Press.</li>
+								<li id="ref-lean-zulip-2026a">Lean Zulip. (2026a). <i>Thread “De Giorgi–Nash–Moser”, channel AI-authored projects</i>. <a href="https://leanprover.zulipchat.com/#narrow/channel/583339-AI-authored-projects/topic/De.20Giorgi.E2.80.93Nash.E2.80.93Moser/near/584673638">https://leanprover.zulipchat.com/#narrow/channel/583339-AI-authored-projects/topic/De.20Giorgi.E2.80.93Nash.E2.80.93Moser/near/584673638</a></li>
+								<li id="ref-lean-zulip-2026b">Lean Zulip. (2026b). <i>Thread “OpenAI Astra: 10 conjectures solved + lean verified.”</i> <a href="https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/OpenAI.20Astra.3A.2010.20conjectures.20solved.20.2B.20lean.20verified/with/624199677">https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/OpenAI.20Astra.3A.2010.20conjectures.20solved.20.2B.20lean.20verified/with/624199677</a></li>
+								<li id="ref-lean-zulip-2026c">Lean Zulip. (2026c). <i>Thread “OpenAI releases solutions to hundreds of problems.”</i> <a href="https://leanprover.zulipchat.com/#narrow/channel/583339-AI-authored-projects/topic/OpenAI.20releases.20solutions.20to.20hundreds.20of.20problems/with/631030866">https://leanprover.zulipchat.com/#narrow/channel/583339-AI-authored-projects/topic/OpenAI.20releases.20solutions.20to.20hundreds.20of.20problems/with/631030866</a></li>
+								<li id="ref-lean-zulip-2026d">Lean Zulip. (2026d). <i>Thread “Plans for Anthropic’s FLT code.”</i> <a href="https://leanprover.zulipchat.com/#narrow/channel/416277-FLT/topic/Plans.20for.20Anthropic.27s.20FLT.20code/with/621892977">https://leanprover.zulipchat.com/#narrow/channel/416277-FLT/topic/Plans.20for.20Anthropic.27s.20FLT.20code/with/621892977</a></li>
+								<li id="ref-li-2024">Li, Z., Wu, Y., Li, Z., Wei, X., Yang, F., Zhang, X., &amp; Ma, X. (2024). Autoformalize mathematical statements by symbolic equivalence and semantic consistency. In Advances in Neural Information Processing Systems 37 (pp. 53598–53625). <a href="https://doi.org/10.52202/079017-1697">https://doi.org/10.52202/079017-1697</a></li>
+								<li id="ref-livingston-2021">Livingston, E. (2021). Practical reasoning and the witnessably rigorous proof. <i>Synthese</i>, <i>199</i>, 2277–2291. <a href="https://doi.org/10.1007/s11229-020-02883-x">https://doi.org/10.1007/s11229-020-02883-x</a></li>
+								<li id="ref-lu-2025">Lu, J., Wan, Y., Huang, Y., Xiong, J., Liu, Z., &amp; Guo, Z. (2025). FormalAlign: Automated Alignment Evaluation for Autoformalization. <i>International Conference on Learning Representations (ICLR)</i>. <a href="https://arxiv.org/abs/2410.10135">https://arxiv.org/abs/2410.10135</a></li>
+								<li id="ref-mackenzie-2001">MacKenzie, D. (2001). <i>Mechanizing Proof: Computing, Risk, and Trust</i>. MIT Press.</li>
+								<li id="ref-mao-2026">Mao, T., Zhong, T., Arekar, D., Feng, Y., An, O., Huang, J., Si, X., &amp; Li, Z. (2026). Does the proof prove it that way? Faithful formalization of Elements proofs. arXiv preprint arXiv:2608.15432. <a href="https://doi.org/10.48550/arXiv.2608.15432">https://doi.org/10.48550/arXiv.2608.15432</a></li>
+								<li id="ref-massot-2024">Massot, P. (2024). Teaching mathematics using Lean and controlled natural language. In Y. Bertot, T. Kutsia, &amp; M. Norrish (Eds.), 15th International Conference on Interactive Theorem Proving (ITP 2024) (LIPIcs, Vol. 309, pp. 27:1–27:19). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. <a href="https://doi.org/10.4230/LIPIcs.ITP.2024.27">https://doi.org/10.4230/LIPIcs.ITP.2024.27</a></li>
+								<li id="ref-mathlib-initiative-2026">Mathlib Initiative. (2026). <i>Roadmap</i>. <a href="https://mathlib-initiative.org/roadmap/">https://mathlib-initiative.org/roadmap/</a></li>
+								<li id="ref-nipkow-2002">Nipkow, T., Paulson, L. C., &amp; Wenzel, M. (2002). Isabelle/HOL: A proof assistant for higher-order logic (Lecture Notes in Computer Science, Vol. 2283). Springer. <a href="https://doi.org/10.1007/3-540-45949-9">https://doi.org/10.1007/3-540-45949-9</a></li>
+								<li id="ref-norell-2007">Norell, U. (2007). Towards a practical programming language based on dependent type theory [Doctoral thesis, Chalmers University of Technology]. <a href="https://research.chalmers.se/en/publication/46311">https://research.chalmers.se/en/publication/46311</a></li>
+								<li id="ref-ochigame-2024">Ochigame, R. (2024). Automated mathematics and the reconfiguration of proof and labor. <i>Bulletin of the American Mathematical Society</i>, <i>61</i>(3), 423–437. <a href="https://doi.org/10.1090/bull/1821">https://doi.org/10.1090/bull/1821</a></li>
+								<li id="ref-poiroux-2025">Poiroux, A., Weiss, G., Kunčak, V., &amp; Bosselut, A. (2025). Reliable evaluation and benchmarks for statement autoformalization. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (pp. 17947–17969). Association for Computational Linguistics. <a href="https://doi.org/10.18653/v1/2025.emnlp-main.907">https://doi.org/10.18653/v1/2025.emnlp-main.907</a></li>
+								<li id="ref-szegedy-2020">Szegedy, C. (2020). A promising path towards autoformalization and general artificial intelligence. In Intelligent Computer Mathematics (CICM 2020) (Lecture Notes in Computer Science, Vol. 12236, pp. 3–20). Springer. <a href="https://doi.org/10.1007/978-3-030-53518-6_1">https://doi.org/10.1007/978-3-030-53518-6_1</a></li>
+								<li id="ref-the-mathlib-community-2020">The mathlib Community. (2020). The Lean Mathematical Library. <i>Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)</i>, 367–381. <a href="https://doi.org/10.1145/3372885.3373824">https://doi.org/10.1145/3372885.3373824</a></li>
+								<li id="ref-the-mathlib-community-2026">The mathlib Community. (2026). <i>Mathlib statistics</i>. <a href="https://mathlib.org/mathlib_stats.html">https://mathlib.org/mathlib_stats.html</a></li>
+								<li id="ref-the-rocq-development-team-2025">The Rocq Development Team. (2025). The Rocq Prover (Version 9.0) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.15149629">https://doi.org/10.5281/zenodo.15149629</a></li>
+								<li id="ref-thurston-1994">Thurston, W. P. (1994). On proof and progress in mathematics. <i>Bulletin of the American Mathematical Society</i>, <i>30</i>(2), 161–177. <a href="https://doi.org/10.1090/S0273-0979-1994-00502-6">https://doi.org/10.1090/S0273-0979-1994-00502-6</a></li>
+								<li id="ref-wang-2026">Wang, H., Huang, B., Wan, Y., Zhu, X., Liu, X., Huang, Y., &amp; Guo, Z. (2026). FormalRx: Rectify and eXamine semantic failures in autoformalization. In Proceedings of the 43rd International Conference on Machine Learning (Proceedings of Machine Learning Research, Vol. 306, pp. 126930–126964). PMLR. <a href="https://proceedings.mlr.press/v306/wang26cg.html">https://proceedings.mlr.press/v306/wang26cg.html</a></li>
+								<li id="ref-weber-2011">Weber, K., &amp; Mejía-Ramos, J. P. (2011). Why and how mathematicians read proofs: An exploratory study. <i>Educational Studies in Mathematics</i>, <i>76</i>(3), 329–344. <a href="https://doi.org/10.1007/s10649-010-9292-z">https://doi.org/10.1007/s10649-010-9292-z</a></li>
+								<li id="ref-wemmenhove-2024">Wemmenhove, J., Arends, D., Beurskens, T., Bhaid, M., McCarren, S., Moraal, J., Rivera Garrido, D., Tuin, D., Vassallo, M., Wils, P., &amp; Portegies, J. (2024). Waterproof: Educational software for learning how to write mathematical proofs. Electronic Proceedings in Theoretical Computer Science, 400, 96–119. <a href="https://doi.org/10.4204/EPTCS.400.7">https://doi.org/10.4204/EPTCS.400.7</a></li>
+								<li id="ref-wenzel-1999">Wenzel, M. (1999). Isar — A generic interpretative approach to readable formal proof documents. In Y. Bertot, G. Dowek, A. Hirschowitz, C. Paulin, &amp; L. Théry (Eds.), Theorem Proving in Higher Order Logics (TPHOLs 1999) (Lecture Notes in Computer Science, Vol. 1690, pp. 167–183). Springer. <a href="https://doi.org/10.1007/3-540-48256-3_12">https://doi.org/10.1007/3-540-48256-3_12</a></li>
+								<li id="ref-wu-2022">Wu, Y., Jiang, A. Q., Li, W., Rabe, M., Staats, C., Jamnik, M., &amp; Szegedy, C. (2022). Autoformalization with large language models. In Advances in Neural Information Processing Systems 35 (pp. 32353–32368). <a href="https://doi.org/10.52202/068431-2344">https://doi.org/10.52202/068431-2344</a></li>
+							</ul>
+
+							<div id="comments"></div>
+
+						</div>
+					</div>
+
+			</div>
+
+		<!-- Scripts -->
+			<script src="../assets/js/site.js"></script>
+			<script src="../assets/js/comments.js"></script>
+			<script src="../assets/js/jquery.min.js"></script>
+			<script src="../assets/js/browser.min.js"></script>
+			<script src="../assets/js/breakpoints.min.js"></script>
+			<script src="../assets/js/util.js"></script>
+			<script src="../assets/js/main.js"></script>
+
+	</body>
+</html>
